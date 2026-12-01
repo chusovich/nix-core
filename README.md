@@ -1,13 +1,15 @@
 # nix-core
-core nix modules for all my servers
+core nix modules for all my servers 
 
-## Modules Include
-- 📈 `beszel-agent`: monitoring agent, runs as a docker container with secrets via agenix
+## Modules Included
+- 📈 `beszel-agent`: monitoring agent
 - 🕝 `common`: ssh, some common packages, admin user, ...
 - 🐳 `docker`: everything is a container these days
 - 🌐 `tailscale`: mesh network of choice
 - 🤖 `ai`: OpenCode, since bots know best
-- 🔥 `promethues-exporters`: all the stats
+- 🔥 `promethues-exporters`: because knowledge is power 
+
+all modules are included by default, but can be selected individually
 
 ## Example Flake
 ```nix
@@ -37,10 +39,12 @@ core nix modules for all my servers
 
 The Tailscale and Beszel modules read secret files directly from each server. Their contents are not stored in this repository or embedded in the Nix store:
 
-| Path | Contents |
-| --- | --- |
-| `/var/lib/secrets/tailscale_auth_key` | Tailscale auth key as one plain line, without a `KEY=` prefix |
-| `/var/lib/secrets/beszel-env` | Beszel agent variables in `NAME=value` format, one per line |
+| Path | Read by | Contents |
+| --- | --- | --- |
+| `/var/lib/secrets/tailscale_auth_key` | `tailscale` (`services.tailscale.authKeyFile`) | Tailscale auth key as one plain line, without a `KEY=` prefix |
+| `/var/lib/secrets/beszel_token` | `beszel-agent` (`TOKEN_FILE`, bind-mounted into the container) | Beszel agent token only, as one plain line |
+
+The Beszel container mounts `/var/lib/secrets/beszel_token` read-only, and `TOKEN_FILE` points at that path. Other Beszel settings are set in `modules/beszel-agent.nix`, not in a secret file.
 
 ### Set up a server
 
@@ -54,32 +58,19 @@ Create empty, root-only files, then edit them with `sudoedit` so their contents 
 
 ```sh
 sudo install -o root -g root -m 0400 /dev/null /var/lib/secrets/tailscale_auth_key
-sudo install -o root -g root -m 0400 /dev/null /var/lib/secrets/beszel-env
+sudo install -o root -g root -m 0400 /dev/null /var/lib/secrets/beszel_token
 sudoedit /var/lib/secrets/tailscale_auth_key
-sudoedit /var/lib/secrets/beszel-env
+sudoedit /var/lib/secrets/beszel_token
 ```
 
-Put only the auth key in `tailscale_auth_key`. Put the environment variables expected by your Beszel agent in `beszel-env`; use `NAME=value` lines and do not add `export`.
+Put only the key in each file, with no `KEY=` prefix and no trailing extra lines.
 
 Set ownership and permissions, then verify them:
 
 ```sh
-sudo chown root:root /var/lib/secrets/tailscale_auth_key /var/lib/secrets/beszel-env
-sudo chmod 0400 /var/lib/secrets/tailscale_auth_key /var/lib/secrets/beszel-env
+sudo chown root:root /var/lib/secrets/tailscale_auth_key /var/lib/secrets/beszel_token
+sudo chmod 0400 /var/lib/secrets/tailscale_auth_key /var/lib/secrets/beszel_token
 sudo stat -c '%U:%G %a %n' /var/lib/secrets /var/lib/secrets/*
 ```
 
 The directory should be `root:root` mode `700`; each file should be `root:root` mode `400`. Create the files before activating the NixOS configuration. Keep backups outside the Nix store and repository. Anyone with root access to the server can read these files.
-
-### Deploy files over SSH
-
-Keep local source files outside the repository and deploy each one individually:
-
-```sh
-./scripts/deploy-secret myserver tailscale_auth_key /secure/path/tailscale_auth_key
-./scripts/deploy-secret myserver beszel-env /secure/path/beszel-env
-```
-
-The script streams the file over SSH without displaying its contents, then installs it as root-owned mode `0400` under `/var/lib/secrets`. The SSH account must have non-interactive `sudo -n` access. Never commit the local source files.
-
-The old `secrets/beszel-env.age` and `agenix-rules.nix` are retained as a legacy encrypted backup; the modules no longer use agenix. The Tailscale auth key previously pasted into chat must be revoked and replaced before use.
