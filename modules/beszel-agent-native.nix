@@ -9,7 +9,7 @@
     environment = {
       LISTEN = 45876;
       HUB_URL = "http://jason:8090";
-      DISABLE_SSH = true;
+      DISABLE_SSH = "true";
       SKIP_GPU = true;
       KEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBpOOYjkDYuZVd9/WMHlqt/pzf/9FfOuobGRbEw281aN";
     };
