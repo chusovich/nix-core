@@ -29,6 +29,7 @@ in
       };
     };
 
+    # Open system-wide port in firewall by default, unless an interface is provided
     networking.firewall = lib.mkMerge [
       (lib.mkIf (cfg.interfaces == [ ]) {
         allowedTCPPorts = [ port ];
