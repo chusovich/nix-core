@@ -40,7 +40,7 @@ all modules are included by default, but can be selected individually
 
 ## Prometheus exporters
 
-The `prometheus-exporters` module runs the Node Exporter on port 9100. By default it opens no firewall ports. Set `custom.prometheusExporters.interfaces` to the network interfaces that may scrape it:
+The `prometheus-exporters` module runs the Node Exporter on port 9100. By default it opens that port on all interfaces. To limit it, set `custom.prometheusExporters.interfaces` to the network interfaces that may scrape it:
 
 ```nix
 {
