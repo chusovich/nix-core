@@ -5,13 +5,14 @@
   # Docker monitoring works only when virtualisation.docker.enable is set on the host.
   services.beszel.agent = {
     enable = true;
-    environmentFile = "/var/lib/secrets/beszel_token";
+    # environmentFile = "/var/lib/secrets/beszel_token";
     environment = {
       LISTEN = "45876";
       HUB_URL = "http://jason:8090";
       DISABLE_SSH = "true";
       SKIP_GPU = true;
       KEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBpOOYjkDYuZVd9/WMHlqt/pzf/9FfOuobGRbEw281aN";
+      TOKEN_FILE="/var/lib/secrets/beszel_token";
     };
   };
 
