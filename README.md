@@ -38,6 +38,36 @@ all modules are included by default, but can be selected individually
 }
 ```
 
+## Prometheus exporters
+
+The `prometheus-exporters` module runs the Node Exporter on port 9100. By default it opens no firewall ports. Set `custom.prometheusExporters.interfaces` to the network interfaces that may scrape it:
+
+```nix
+{
+  custom.prometheusExporters.interfaces = [ "br0" ];
+}
+```
+
+Use the interface name from `ip link` on the host. Each interface gets its own firewall rule for TCP port 9100, so the exporter is reachable only on those interfaces. To allow several, list them all:
+
+```nix
+{
+  custom.prometheusExporters.interfaces = [ "eth0" "br0" ];
+}
+```
+
+## Beszel agent (native)
+
+The `beszel-agent-native` module listens on TCP port 45876. By default it opens that port on all interfaces. To limit it to specific interfaces, set `custom.beszelAgent.interfaces`, for example on a router:
+
+```nix
+{
+  custom.beszelAgent.interfaces = [ "br0" ];
+}
+```
+
+Use the interface name from `ip link` on the host. Each interface gets its own firewall rule for TCP port 45876. The hub must reach the agent through one of the listed interfaces.
+
 ## Secrets (host-local files)
 
 The Tailscale and Beszel modules read secret files directly from each server. Their contents are not stored in this repository or embedded in the Nix store:
