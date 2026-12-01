@@ -7,7 +7,7 @@
     enable = true;
     environmentFile = "/var/lib/secrets/beszel_token";
     environment = {
-      LISTEN = 45876;
+      LISTEN = "45876";
       HUB_URL = "http://jason:8090";
       DISABLE_SSH = "true";
       SKIP_GPU = true;
