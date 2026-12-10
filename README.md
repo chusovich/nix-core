@@ -2,15 +2,15 @@
 core nix modules for all my servers 
 
 ## Modules Included
-- 📈 `beszel-agent`: monitoring agent (Docker container, default)
-- 📈 `beszel-agent-native`: monitoring agent as a native NixOS service (opt-in, not in the default import)
+- 📈 `beszel-agent`: monitoring agent (Docker container, opt-in; not in the default import)
+- 📈 `beszel-agent-native`: monitoring agent as a native NixOS service (default import)
 - 🕝 `common`: ssh, some common packages, admin user, ...
 - 🐳 `docker`: everything is a container these days
 - 🌐 `tailscale`: mesh network of choice
 - 🤖 `ai`: OpenCode, since bots know best
-- 🔥 `promethues-exporters`: because knowledge is power 
+- 🔥 `prometheus-exporters`: because knowledge is power 
 
-all modules are included by default, but can be selected individually
+The default import includes `beszel-agent-native`, `common`, `docker`, `prometheus-exporters`, and `tailscale`. The `ai` and `beszel-agent` modules are not imported by default and can be selected individually.
 
 `beszel-agent` and `beszel-agent-native` conflict, since both use port 45876. To use `beszel-agent-native`, import the modules individually and leave out `beszel-agent`. An assertion fails the build if both are active.
 
