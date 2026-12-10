@@ -2,7 +2,8 @@
 core nix modules for all my servers 
 
 ## Modules Included
-- 📈 `beszel-agent`: monitoring agent
+- 📈 `beszel-agent`: monitoring agent (Docker container, default)
+- 📈 `beszel-agent-native`: monitoring agent as a native NixOS service (opt-in, not in the default import)
 - 🕝 `common`: ssh, some common packages, admin user, ...
 - 🐳 `docker`: everything is a container these days
 - 🌐 `tailscale`: mesh network of choice
@@ -10,6 +11,8 @@ core nix modules for all my servers
 - 🔥 `promethues-exporters`: because knowledge is power 
 
 all modules are included by default, but can be selected individually
+
+`beszel-agent` and `beszel-agent-native` conflict, since both use port 45876. To use `beszel-agent-native`, import the modules individually and leave out `beszel-agent`. An assertion fails the build if both are active.
 
 ## Example Flake
 ```nix
@@ -35,6 +38,36 @@ all modules are included by default, but can be selected individually
 }
 ```
 
+## Prometheus exporters
+
+The `prometheus-exporters` module runs the Node Exporter on port 9100. By default it opens that port on all interfaces. To limit it, set `custom.prometheusExporters.interfaces` to the network interfaces that may scrape it:
+
+```nix
+{
+  custom.prometheusExporters.interfaces = [ "br0" ];
+}
+```
+
+Use the interface name from `ip link` on the host. Each interface gets its own firewall rule for TCP port 9100, so the exporter is reachable only on those interfaces. To allow several, list them all:
+
+```nix
+{
+  custom.prometheusExporters.interfaces = [ "eth0" "br0" ];
+}
+```
+
+## Beszel agent (native)
+
+The `beszel-agent-native` module listens on TCP port 45876. By default it opens that port on all interfaces. To limit it to specific interfaces, set `custom.beszelAgent.interfaces`, for example on a router:
+
+```nix
+{
+  custom.beszelAgent.interfaces = [ "br0" ];
+}
+```
+
+Use the interface name from `ip link` on the host. Each interface gets its own firewall rule for TCP port 45876. The hub must reach the agent through one of the listed interfaces.
+
 ## Secrets (host-local files)
 
 The Tailscale and Beszel modules read secret files directly from each server. Their contents are not stored in this repository or embedded in the Nix store:
@@ -42,9 +75,9 @@ The Tailscale and Beszel modules read secret files directly from each server. Th
 | Path | Read by | Contents |
 | --- | --- | --- |
 | `/var/lib/secrets/tailscale_auth_key` | `tailscale` (`services.tailscale.authKeyFile`) | Tailscale auth key as one plain line, without a `KEY=` prefix |
-| `/var/lib/secrets/beszel_token` | `beszel-agent` (`TOKEN_FILE`, bind-mounted into the container) | Beszel agent token only, as one plain line |
+| `/var/lib/secrets/beszel_token` | `beszel-agent` and `beszel-agent-native` (loaded as an environment file) | One line: `TOKEN=<beszel agent token>` |
 
-The Beszel container mounts `/var/lib/secrets/beszel_token` read-only, and `TOKEN_FILE` points at that path. Other Beszel settings are set in `modules/beszel-agent.nix`, not in a secret file.
+Both Beszel modules load `/var/lib/secrets/beszel_token` as an environment file, so the token never enters the Nix store. Other Beszel settings are set in the `environment` block of the module, not in a secret file.
 
 ### Set up a server
 
@@ -63,7 +96,7 @@ sudoedit /var/lib/secrets/tailscale_auth_key
 sudoedit /var/lib/secrets/beszel_token
 ```
 
-Put only the key in each file, with no `KEY=` prefix and no trailing extra lines.
+Put the key in each file as described in the table above: `TOKEN=` for the Beszel file, and no `KEY=` prefix for the Tailscale file. Don't add extra lines.
 
 Set ownership and permissions, then verify them:
 

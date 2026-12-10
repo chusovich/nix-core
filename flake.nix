@@ -19,6 +19,7 @@
       ai = import ./modules/ai.nix;
       tailscale = import ./modules/tailscale.nix;
       beszel-agent = import ./modules/beszel-agent.nix;
+      beszel-agent-native = import ./modules/beszel-agent-native.nix;
     };
   };
 }
